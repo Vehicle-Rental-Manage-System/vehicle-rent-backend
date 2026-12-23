@@ -26,11 +26,14 @@ VALUES
 -- ==========================================
 
 INSERT INTO staff
-(staff_id, full_name, role, phone, is_active)
+(staff_id, full_name, role, phone, email, password_hash, is_active)
 VALUES
-(1, 'Chantrea Bis', 'owner', '012345678', TRUE),
-(2, 'Soksan Sou', 'staff', '098765432', TRUE),
-(3, 'Vong Lyheng', 'admin', '011223344', TRUE);
+(1, 'Chantrea Bis', 'owner', '012345678', 'owner@example.com',
+ '$2b$10$OWXEoW.DHSA9YRFdoUAYY.tSLhQTqUjqW7I9kPgl2x2WlFtPtWJTG', TRUE),
+(2, 'Soksan Sou', 'staff', '098765432', 'staff@example.com',
+ '$2b$10$OWXEoW.DHSA9YRFdoUAYY.tSLhQTqUjqW7I9kPgl2x2WlFtPtWJTG', TRUE),
+(3, 'Vong Lyheng', 'admin', '011223344', 'admin@example.com',
+ '$2b$10$OWXEoW.DHSA9YRFdoUAYY.tSLhQTqUjqW7I9kPgl2x2WlFtPtWJTG', TRUE);
 
 -- ==========================================
 -- 3. VEHICLES

@@ -97,6 +97,8 @@ CREATE TABLE IF NOT EXISTS staff (
     full_name VARCHAR(150) NOT NULL,
     role VARCHAR(50) NOT NULL,
     phone VARCHAR(30),
+    email VARCHAR(150) UNIQUE,
+    password_hash VARCHAR(255),
     is_active BOOLEAN DEFAULT TRUE
 );
 
