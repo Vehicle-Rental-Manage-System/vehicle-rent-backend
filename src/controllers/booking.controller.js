@@ -77,6 +77,52 @@ const transitionBooking = (action) => async (req, res, next) => {
   }
 };
 
+const returnBooking = async (req, res, next) => {
+  const id = parseId(req.params.id);
+  if (!id) {
+    return res.status(400).json({ message: "Invalid booking id" });
+  }
+
+  const note =
+    typeof req.body?.note === "string" && req.body.note.trim()
+      ? req.body.note.trim()
+      : null;
+
+  try {
+    const result = await bookingModel.returnBooking(
+      id,
+      req.user.staffId,
+      note,
+    );
+    return res.status(200).json({
+      message: "Booking returned and deposit settled successfully",
+      ...result,
+    });
+  } catch (error) {
+    if (
+      error.code === "BOOKING_NOT_FOUND" ||
+      error.code === "VEHICLE_NOT_FOUND"
+    ) {
+      return res.status(404).json({
+        message:
+          error.code === "VEHICLE_NOT_FOUND"
+            ? "Vehicle not found"
+            : "Booking not found",
+      });
+    }
+
+    if (
+      error.code === "INVALID_BOOKING_TRANSITION" ||
+      error.code === "DEPOSIT_NOT_FOUND" ||
+      error.code === "DEPOSIT_ALREADY_SETTLED"
+    ) {
+      return res.status(409).json({ message: error.message });
+    }
+
+    return next(error);
+  }
+};
+
 module.exports = {
   getBookings,
   getBooking,
@@ -84,4 +130,5 @@ module.exports = {
   rejectBooking: transitionBooking("reject"),
   pickupBooking: transitionBooking("pickup"),
   cancelBooking: transitionBooking("cancel"),
+  returnBooking,
 };
