@@ -194,10 +194,20 @@ CREATE TABLE IF NOT EXISTS payments (
     amount DECIMAL(12,2) NOT NULL,
     status VARCHAR(50) DEFAULT 'pending',
     paid_at DATETIME,
+    recorded_by_staff_id INT NOT NULL,
+    voided_by_staff_id INT,
+    voided_at DATETIME,
+    void_reason TEXT,
     note TEXT,
 
     FOREIGN KEY (rental_id)
-        REFERENCES rentals(rental_id)
+        REFERENCES rentals(rental_id),
+
+    FOREIGN KEY (recorded_by_staff_id)
+        REFERENCES staff(staff_id),
+
+    FOREIGN KEY (voided_by_staff_id)
+        REFERENCES staff(staff_id)
 );
 
 -- ==========================================

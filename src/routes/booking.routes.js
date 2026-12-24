@@ -7,7 +7,9 @@ const {
   rejectBooking,
   pickupBooking,
   cancelBooking,
+  returnBooking,
 } = require("../controllers/booking.controller");
+const { recordPayment } = require("../controllers/payment.controller");
 const {
   authenticate,
   authorizeRoles,
@@ -24,6 +26,8 @@ router.post("/:id/confirm", confirmBooking);
 router.post("/:id/reject", rejectBooking);
 router.post("/:id/pickup", pickupBooking);
 router.post("/:id/cancel", cancelBooking);
+router.post("/:id/payments", recordPayment);
+router.post("/:id/return", returnBooking);
 router.patch("/:id/confirm", confirmBooking);
 router.patch("/:id/reject", rejectBooking);
 router.patch("/:id/pickup", pickupBooking);

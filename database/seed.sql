@@ -193,22 +193,22 @@ VALUES
 
 INSERT INTO payments
 (payment_id, rental_id, purpose, method,
- amount, status, paid_at, note)
+ amount, status, paid_at, recorded_by_staff_id, note)
 VALUES
 (1, 1, 'Deposit', 'aba',
- 100.00, 'paid', '2027-01-05 09:00:00',
+ 100.00, 'paid', '2027-01-05 09:00:00', 1,
  'Initial rental deposit'),
 
-(2, 1, 'Rental Fee', 'cash',
- 50.00, 'paid', '2027-01-05 10:00:00',
+(2, 1, 'Payment', 'cash',
+ 50.00, 'paid', '2027-01-05 10:00:00', 1,
  'Rental payment'),
 
-(3, 2, 'Rental Fee', 'bank_transfer',
- 20.00, 'paid', '2027-01-10 11:00:00',
+(3, 2, 'Payment', 'bank_transfer',
+ 20.00, 'paid', '2027-01-10 11:00:00', 2,
  'Full rental payment'),
 
 (4, 3, 'Deposit', 'aba',
- 150.00, 'paid', '2027-01-15 08:00:00',
+ 150.00, 'paid', '2027-01-15 08:00:00', 1,
  'Initial deposit');
 
 -- ==========================================
