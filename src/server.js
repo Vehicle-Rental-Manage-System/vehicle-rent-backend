@@ -3,14 +3,15 @@ const env = require("./config/env");
 const { connectDB } = require("./config/db");
 
 const startServer = async () => {
-  await connectDB();
+  try {
+    await connectDB();
+  } catch (error) {
+    console.error("Starting API in degraded mode:", error.message);
+  }
 
   app.listen(env.PORT, () => {
     console.log(`Server running on port ${env.PORT}`);
   });
 };
 
-startServer().catch((error) => {
-  console.error("Unable to start server:", error.message);
-  process.exit(1);
-});
+startServer();
