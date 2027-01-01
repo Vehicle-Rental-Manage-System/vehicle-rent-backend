@@ -7,9 +7,13 @@ const pool = mysql.createPool({
     user: env.DB_USER,
     password: env.DB_PASSWORD,
     database: env.DB_NAME,
+<<<<<<< HEAD
+    allowPublicKeyRetrieval: env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL,
+=======
     allowPublicKeyRetrieval: ["localhost", "127.0.0.1", "::1"].includes(
         env.DB_HOST.toLowerCase()
     ),
+>>>>>>> origin/main
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0,
@@ -21,7 +25,7 @@ const connectDB = async () => {
         console.log("MySQL connected successfully!");
         connection.release();
     } catch (error) {
-        console.error("MySQL connection failed:", error.message);
+       console.error("MySQL connection failed:", error.code, error.message);
         throw error;
     }
 };

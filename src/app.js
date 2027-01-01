@@ -1,7 +1,6 @@
 const express = require("express");
 const path = require("node:path");
 const authRoutes = require("./routes/auth.routes");
-const bookingRoutes = require("./routes/booking.routes");
 const paymentRoutes = require("./routes/payment.routes");
 const reportRoutes = require("./routes/report.routes");
 const staffRoutes = require("./routes/staff.routes");
@@ -46,7 +45,6 @@ app.get("/api/health", async (_req, res) => {
   }
 });
 app.use("/api/auth", authRoutes);
-app.use("/api/bookings", bookingRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/reports", reportRoutes);
 app.use("/api/staff", staffRoutes);

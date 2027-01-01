@@ -1,7 +1,11 @@
 const express = require("express");
 
 const {
+<<<<<<< HEAD
+  recordPayment,
+=======
   getPayments,
+>>>>>>> origin/main
   voidPayment,
 } = require("../controllers/payment.controller");
 const {
@@ -18,6 +22,13 @@ router.get(
   authorizeRoles(managerRoles),
   getPayments,
 );
+router.post(
+  "/:id",
+  authenticate,
+  authorizeRoles(managerRoles),
+  recordPayment,
+);
+
 router.post(
   "/:id/void",
   authenticate,

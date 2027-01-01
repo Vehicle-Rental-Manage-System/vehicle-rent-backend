@@ -17,6 +17,9 @@ const env = {
 
     DB_NAME: process.env.DB_NAME || "vehicle_rental_db",
 
+    DB_ALLOW_PUBLIC_KEY_RETRIEVAL:
+        process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === "true",
+
     JWT_SECRET: process.env.JWT_SECRET,
 
     JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || "1d",
