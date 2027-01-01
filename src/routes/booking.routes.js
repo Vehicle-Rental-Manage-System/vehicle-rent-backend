@@ -3,6 +3,7 @@ const express = require("express");
 const {
   getBookings,
   getBooking,
+  createImmediateRental,
   confirmBooking,
   rejectBooking,
   pickupBooking,
@@ -16,11 +17,12 @@ const {
 } = require("../middlewares/auth.middleware");
 
 const router = express.Router();
-const staffRoles = ["admin", "owner", "staff"];
+const staffRoles = ["admin", "owner", "manager", "staff"];
 
 router.use(authenticate, authorizeRoles(staffRoles));
 
 router.get("/", getBookings);
+router.post("/", createImmediateRental);
 router.get("/:id", getBooking);
 router.post("/:id/confirm", confirmBooking);
 router.post("/:id/reject", rejectBooking);

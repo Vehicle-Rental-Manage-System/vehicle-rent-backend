@@ -6,6 +6,35 @@ const PURPOSES = {
   refund: "Refund",
 };
 
+const findAll = async () => {
+  const [rows] = await pool.execute(
+    `SELECT
+       p.payment_id AS id,
+       p.rental_id AS booking_id,
+       p.purpose,
+       p.method,
+       p.amount,
+       p.status,
+       p.paid_at,
+       p.note,
+       p.recorded_by_staff_id,
+       s.full_name AS recorded_by_name,
+       t.full_name AS tourist_name,
+       t.phone AS tourist_phone,
+       t.email AS tourist_email,
+       v.make_model,
+       v.plate_number
+     FROM payments p
+     JOIN rentals r ON r.rental_id = p.rental_id
+     JOIN tourists t ON t.tourist_id = r.tourist_id
+     JOIN vehicles v ON v.vehicle_id = r.vehicle_id
+     JOIN staff s ON s.staff_id = p.recorded_by_staff_id
+     ORDER BY p.paid_at DESC, p.payment_id DESC`,
+  );
+
+  return rows;
+};
+
 const findById = async (id) => {
   const [rows] = await pool.execute(
     `SELECT
@@ -120,9 +149,12 @@ const voidPayment = async (id, staffId, reason) => {
       throw error;
     }
 
-    if (rows[0].status === "voided") {
-      const error = new Error("Payment is already voided");
-      error.code = "PAYMENT_ALREADY_VOIDED";
+    if (rows[0].status !== "paid") {
+      const error = new Error("Only paid payments can be voided");
+      error.code =
+        rows[0].status === "voided"
+          ? "PAYMENT_ALREADY_VOIDED"
+          : "PAYMENT_NOT_VOIDABLE";
       throw error;
     }
 
@@ -147,6 +179,7 @@ const voidPayment = async (id, staffId, reason) => {
 };
 
 module.exports = {
+  findAll,
   findById,
   recordForBooking,
   voidPayment,

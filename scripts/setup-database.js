@@ -20,6 +20,19 @@ async function main() {
     const schemaPath = path.join(__dirname, "..", "database", "schema.sql");
     const schema = fs.readFileSync(schemaPath, "utf8");
     await connection.query(schema);
+    const [archiveColumn] = await connection.execute(
+      `SELECT COLUMN_NAME
+       FROM INFORMATION_SCHEMA.COLUMNS
+       WHERE TABLE_SCHEMA = DATABASE()
+         AND TABLE_NAME = 'vehicles'
+         AND COLUMN_NAME = 'archived_at'
+       LIMIT 1`,
+    );
+    if (archiveColumn.length === 0) {
+      await connection.query(
+        "ALTER TABLE vehicles ADD COLUMN archived_at DATETIME DEFAULT NULL",
+      );
+    }
     console.log("Database schema created or verified successfully.");
   } finally {
     await connection.end();

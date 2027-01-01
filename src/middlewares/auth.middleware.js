@@ -1,8 +1,9 @@
 const jwt = require("jsonwebtoken");
 
 const env = require("../config/env");
+const { pool } = require("../config/db");
 
-const authenticateToken = (req, res, next) => {
+const authenticateToken = async (req, res, next) => {
   const authorization = req.get("authorization");
 
   if (
@@ -21,27 +22,45 @@ const authenticateToken = (req, res, next) => {
     });
   }
 
+  let payload;
   try {
-    const payload = jwt.verify(token, env.JWT_SECRET);
-
-    if (
-      !payload ||
-      typeof payload !== "object" ||
-      !payload.staffId ||
-      typeof payload.role !== "string"
-    ) {
-      return res.status(401).json({
-        message: "Invalid authentication token",
-      });
-    }
-
-    req.user = payload;
-    return next();
+    payload = jwt.verify(token, env.JWT_SECRET);
   } catch {
     return res.status(401).json({
       message: "Invalid or expired authentication token",
     });
   }
+
+  if (
+    !payload ||
+    typeof payload !== "object" ||
+    !payload.staffId ||
+    typeof payload.role !== "string"
+  ) {
+    return res.status(401).json({
+      message: "Invalid authentication token",
+    });
+  }
+
+  try {
+    const [rows] = await pool.execute(
+      `SELECT is_active
+       FROM staff
+       WHERE staff_id = ?
+       LIMIT 1`,
+      [payload.staffId],
+    );
+    if (!rows[0] || Number(rows[0].is_active) !== 1) {
+      return res.status(401).json({
+        message: "Account is inactive or unavailable",
+      });
+    }
+  } catch (error) {
+    return next(error);
+  }
+
+  req.user = payload;
+  return next();
 };
 
 const authorizeRoles =

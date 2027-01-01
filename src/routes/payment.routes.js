@@ -1,6 +1,9 @@
 const express = require("express");
 
-const { voidPayment } = require("../controllers/payment.controller");
+const {
+  getPayments,
+  voidPayment,
+} = require("../controllers/payment.controller");
 const {
   authenticate,
   authorizeRoles,
@@ -9,6 +12,12 @@ const {
 const router = express.Router();
 const managerRoles = ["owner", "admin", "manager"];
 
+router.get(
+  "/",
+  authenticate,
+  authorizeRoles(managerRoles),
+  getPayments,
+);
 router.post(
   "/:id/void",
   authenticate,
