@@ -1,5 +1,14 @@
 const paymentModel = require("../models/payment.model");
 
+const getPayments = async (_req, res, next) => {
+  try {
+    const payments = await paymentModel.findAll();
+    return res.status(200).json({ payments });
+  } catch (error) {
+    return next(error);
+  }
+};
+
 const parseId = (value) => {
   const id = Number(value);
   return Number.isInteger(id) && id > 0 ? id : null;
@@ -80,7 +89,10 @@ const voidPayment = async (req, res, next) => {
       return res.status(404).json({ message: "Payment not found" });
     }
 
-    if (error.code === "PAYMENT_ALREADY_VOIDED") {
+    if (
+      error.code === "PAYMENT_ALREADY_VOIDED" ||
+      error.code === "PAYMENT_NOT_VOIDABLE"
+    ) {
       return res.status(409).json({ message: error.message });
     }
 
@@ -89,6 +101,7 @@ const voidPayment = async (req, res, next) => {
 };
 
 module.exports = {
+  getPayments,
   recordPayment,
   voidPayment,
 };

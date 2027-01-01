@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS vehicles (
     color VARCHAR(50),
     odometer_km INT DEFAULT 0,
     status VARCHAR(50) DEFAULT 'available',
+    archived_at DATETIME DEFAULT NULL,
 
     FOREIGN KEY (category_id)
         REFERENCES vehicle_categories(category_id)
