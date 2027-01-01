@@ -1,11 +1,8 @@
 const express = require("express");
 
 const {
-<<<<<<< HEAD
   recordPayment,
-=======
   getPayments,
->>>>>>> origin/main
   voidPayment,
 } = require("../controllers/payment.controller");
 const {
