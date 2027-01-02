@@ -1,0 +1,153 @@
+# Ridewise Vehicle Rental System
+
+Ridewise consists of a JavaScript frontend and a Node.js/MySQL backend. This guide covers local setup, frontend-to-backend integration, and sharing the project with teammates.
+
+## Prerequisites
+
+- Node.js and npm
+- A running MySQL server
+- Staff or manager accounts provisioned in the backend
+
+## Share with your team
+
+The frontend calls the backend API; the backend does not call the frontend. Each teammate can run both applications on their own computer without AWS or a public IP.
+
+### Publish the project to GitHub
+
+Create a GitHub repository, then, from this project folder, push both application folders and this README:
+
+```powershell
+git init
+git add README.md vehicle-rent-backend vehicle-rent-frontend
+git status
+git commit -m "Add Ridewise frontend and backend"
+git branch -M main
+git remote add origin https://github.com/YOUR-ORG/YOUR-REPO.git
+git push -u origin main
+```
+
+Before pushing, check `git status` and confirm no `.env` files, credentials, database dumps, or `node_modules` are staged. The backend and frontend `.gitignore` files exclude environment files and dependencies. Invite teammates to the repository; they can clone it and later get updates with `git pull`.
+
+Teammates can get the project with:
+
+```powershell
+git clone https://github.com/YOUR-ORG/YOUR-REPO.git
+cd YOUR-REPO
+```
+
+### Run locally after cloning
+
+Each teammate needs Node.js, npm, and MySQL installed. In the cloned project folder:
+
+1. In the backend folder, create a local `.env` from `.env.example` if needed, then set your own MySQL credentials and a local `JWT_SECRET`. Do not send `.env` through Git or chat.
+2. In Terminal 1, run `npm ci`, `npm run db:setup`, and `npm run dev` in `vehicle-rent-backend`. Leave this terminal running.
+3. In Terminal 2, run `npm ci` and `npm run dev` in `vehicle-rent-frontend`.
+4. Open `http://localhost:5500`. The frontend automatically calls the backend on the same computer at `http://localhost:5000/api`.
+
+Each local database is separate, so rentals and accounts created on one teammate's computer will not appear on another's. If the team needs shared development data, use one secured shared development database or a staging environment; keep its credentials private and never expose MySQL directly to the Internet.
+
+## Configure the backend
+
+1. In `vehicle-rent-backend`, copy `.env.example` to `.env` if you do not already have an `.env` file:
+
+   ```powershell
+   if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+   ```
+
+2. Update `.env` with your MySQL settings. Required values include `DB_USER`, `DB_PASSWORD`, and `JWT_SECRET`. Set `PORT=5000` and configure `FRONTEND_URL` for the frontend origins, for example:
+
+   ```env
+   PORT=5000
+   FRONTEND_URL=http://localhost:5500,http://127.0.0.1:5500
+   ```
+
+   Do not commit or share real passwords or secrets.
+
+## Start both applications
+
+Open two terminals in the parent folder containing `vehicle-rent-backend` and `vehicle-rent-frontend` as sibling folders.
+
+**Terminal 1 — Backend**
+
+```powershell
+cd .\vehicle-rent-backend
+npm ci
+npm run db:setup
+npm run dev
+```
+
+**Terminal 2 — Frontend**
+
+```powershell
+cd .\vehicle-rent-frontend
+npm ci
+npm run dev
+```
+
+If the database schema is already set up, you can skip `npm run db:setup`. The frontend runs at `http://localhost:5500`; the backend API runs at `http://localhost:5000/api`.
+
+## Verify the connection
+
+Check the backend and MySQL connection in PowerShell:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:5000/api/health
+```
+
+The expected response includes `"status": "ok"` and `"database": "connected"`. Then open the frontend and sign in with an account provisioned in the backend.
+
+By default, the API URL uses the frontend hostname and port `5000`. If the backend uses a different host or port, set `window.RIDEWISE_API_URL` before `js/main.js` runs:
+
+```html
+<script>
+  window.RIDEWISE_API_URL = "http://192.168.1.20:5000/api";
+</script>
+<script type="module" src="../../js/main.js"></script>
+```
+
+Update the backend's `FRONTEND_URL` to include the frontend origin so CORS allows the connection.
+
+## Integrated API and workflows
+
+| API | Access | Purpose |
+| --- | --- | --- |
+| `POST /api/auth/login` | Backend accounts | Sign in; the frontend stores the JWT for later requests |
+| `GET /api/bookings` | Staff and managers | Load rental records from the database |
+| `POST /api/bookings` | Staff and managers | Start an immediate rental, assign the customer, and record the selected plan's deposit |
+| `POST /api/bookings/:id/confirm` | Staff and managers | Confirm an existing pending rental |
+| `POST /api/bookings/:id/reject` | Staff and managers | Reject an existing pending rental |
+| `POST /api/bookings/:id/pickup` | Staff and managers | Record pickup for a confirmed rental |
+| `POST /api/bookings/:id/return` | Staff and managers | Complete a rental and settle its deposit; optionally record additional charges and a damage note |
+| `GET /api/vehicles/available?pickupAt=...&dueAt=...` | Staff and managers | List motorcycles and bicycles available for the selected rental period, with photos and rate plans |
+| `GET /api/vehicles` | Staff, managers, owners, admins | List two-wheeler inventory and photos |
+| `PATCH /api/vehicles/:id/status` | Staff and managers | Set a vehicle to available, unavailable, maintenance, or damaged when it has no active rental |
+| `POST /api/vehicles` | Managers, owners, admins | Add a two-wheeler, rate plan, and uploaded photo |
+| `PATCH /api/vehicles/:id` | Managers, owners, admins | Edit vehicle details, category, shared category rates, and optionally replace its photo |
+| `DELETE /api/vehicles/:id` | Managers, owners, admins | Delete unused vehicles; archive vehicles with rental or maintenance history and preserve their records |
+| `GET /api/staff` | Managers, owners, admins | List staff and manager accounts without password hashes |
+| `POST /api/staff` | Managers, owners, admins | Create an active staff account with a hashed password |
+| `PATCH /api/staff/:id/status` | Managers, owners, admins | Activate or deactivate a staff account |
+| `GET /api/payments` | Managers, owners, admins | View payment records |
+| `POST /api/payments/:id/void` | Managers, owners, admins | Void a paid payment with a reason |
+| `GET /api/reports/summary` | Managers, owners, admins | Load database summary totals |
+
+The manager dashboard lists backend staff and manager accounts, creates staff-level accounts, activates or deactivates staff accounts, and adds, edits, or removes fleet vehicles with photos and rate plans. Rate plans are shared by vehicle category, so editing a plan updates that category's rate. A vehicle's category cannot be changed after it has rental history. Unused vehicles are deleted; vehicles with rental, maintenance, or inspection history are archived from the active fleet so historical records remain available. Vehicles cannot be removed while a rental is pending, confirmed, active, or overdue. Deactivated staff are denied access on subsequent API requests. Role changes and activity tracking are not currently supported.
+
+Staff can check motorcycle and bicycle availability, enter customer contact and ID details, enter the rental duration in days, and start a rental immediately without making a reservation. The selected plan's deposit is recorded as paid with the chosen payment method, and the vehicle is marked rented. The staff Vehicle status section lists the full two-wheeler fleet and lets staff mark vehicles available, unavailable, in maintenance, or damaged. Rented status is controlled by the rental flow and cannot be set manually. Returning the vehicle settles the recorded deposit through the existing return workflow. Existing pending rentals can still be confirmed or rejected from Rental management.
+
+Vehicle photos uploaded through the manager dashboard are stored in a private AWS S3 bucket when S3_BUCKET and AWS_REGION are set. The backend reads them using an EC2 IAM role. Without these settings, they are saved in uploads/vehicles.
+## Scope and testing
+
+Rental, payment, and manager summary data shown in the dashboards comes from the backend. If the database has no records, the dashboards show empty states instead of sample data. To test pickup and return, use a test database containing a real rental and a paid deposit; do not insert test records into a production database.
+
+Customer self-service booking and fleet, customer-management, policy, and profile tools are not connected and are hidden in the live dashboards. Staff record the selected rate plan's deposit when they start an immediate rental; the API also supports recording later payments against a rental.
+## Deployment
+
+The live site is https://vehiclerent.space. Nginx serves HTTPS on the frontend server and proxies /api to the backend, which runs in Docker. Deploy backend changes with sudo docker compose up -d --build.
+## Troubleshooting
+
+- **`DB_USER is required` or `Access denied`**: Check that `DB_USER` and `DB_PASSWORD` in the backend `.env` are correct and that `DB_USER` is not blank.
+- **Cannot connect to port `5000`**: Start the backend and verify its `PORT`.
+- **CORS error**: Add the frontend's actual origin to `FRONTEND_URL`, then restart the backend.
+- **HTTP `401`**: The request has no valid token or the token expired; sign in again.
+- **Empty dashboard**: Check whether the database contains relevant rentals or payments. The dashboards do not use a local demo fallback.
